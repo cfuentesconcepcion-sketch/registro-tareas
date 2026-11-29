@@ -1,98 +1,401 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1769aa">
 <title>Registro de tareas</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f2f4f6;margin:0;padding:12px}
-h2{font-size:19px}
-input,button,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #ccc}
-input,textarea{box-sizing:border-box;width:100%;margin:5px 0}
-button{background:#e5eaf0;border:0;margin:3px}
-.panel{background:white;padding:12px;border-radius:12px;margin-bottom:12px}
-.alumno{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:7px}
-.marca{width:75px;font-weight:bold}
-.si{background:#c9f0d4}.no{background:#ffd5d5}
-.primario{background:#1769aa;color:white}
+:root{
+ --blue:#1769aa;--blue2:#e8f2fc;--green:#d9f3e2;
+ --greenText:#176b35;--red:#ffe0e0;--redText:#a21c1c;
+ --gray:#edf0f3;--ink:#17212b;--muted:#687581;
+}
+*{box-sizing:border-box}
+body{font-family:system-ui,Arial,sans-serif;background:#f1f4f7;color:var(--ink);
+ margin:0;padding:12px;max-width:760px;margin:auto}
+header{background:var(--blue);color:white;padding:15px;border-radius:14px;
+ margin-bottom:12px}
+header h1{font-size:21px;margin:0}
+header p{font-size:13px;margin:4px 0 0;opacity:.9}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;padding:9px 5px;font-size:13px}
+button{border:0;border-radius:9px;padding:10px 12px;font:inherit;
+ background:#e4eaf0;color:var(--ink);cursor:pointer}
+button:active{transform:scale(.98)}
+.tab.active,.primary{background:var(--blue);color:white}
+.panel{background:white;border-radius:13px;padding:13px;margin-bottom:11px;
+ box-shadow:0 1px 4px #0000000c}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);
+ margin:8px 0 4px}
+input,textarea,select{width:100%;font:inherit;padding:11px;
+ border:1px solid #ccd5de;border-radius:9px;background:white;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:9px}
+.row>*{flex:1;min-width:0}
+h2{font-size:16px;margin:3px 0 10px}
+.small{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+.student{display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:11px 2px;border-bottom:1px solid #edf0f3;min-height:59px}
+.student:last-child{border-bottom:0}
+.student-name{font-size:16px;font-weight:650;overflow-wrap:anywhere}
+.mark{min-width:82px;min-height:42px;font-size:15px;font-weight:800;
+ border-radius:11px;background:var(--gray)}
+.mark.yes{background:var(--green);color:var(--greenText)}
+.mark.no{background:var(--red);color:var(--redText)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.actions button{font-size:13px;padding:9px 11px}
+.danger{background:#ffeded;color:#a21c1c}
+.session{padding:11px 0;border-bottom:1px solid #e8edf1}
+.session:last-child{border:0}
+.session strong{font-size:14px}
+.session .small{margin:4px 0}
+.session button{font-size:12px;padding:7px 10px;margin:3px 4px 0 0}
+.group-badge{display:inline-block;background:var(--blue2);color:var(--blue);
+ border-radius:8px;padding:5px 9px;font-size:13px;font-weight:750}
+.empty{padding:18px 5px;text-align:center;color:var(--muted);font-size:13px}
+#status{margin-top:8px}
 </style>
 </head>
 <body>
-<h2>Registro de tareas</h2>
 
-<div class="panel">
-<label>Fecha</label>
-<input type="date" id="fecha">
-<label>Grupo</label>
-<input id="grupo" placeholder="Ej. 3º A">
-<label>Ejercicio del día</label>
-<input id="ejercicio" placeholder="Ejercicio o tarea">
-</div>
+<header>
+ <h1>Registro de tareas</h1>
+ <p>Seguimiento diario del alumnado</p>
+</header>
 
-<div class="panel">
-<h3>Alumnos</h3>
-<div id="lista"></div>
-<button class="primario" onclick="guardar()">Guardar sesión</button>
-</div>
+<nav>
+ <button class="tab active" data-tab="registro">Registro</button>
+ <button class="tab" data-tab="historial">Historial</button>
+ <button class="tab" data-tab="grupos">Grupos</button>
+</nav>
 
-<div class="panel">
-<h3>Configurar grupo</h3>
-<textarea id="codigos" rows="6" placeholder="Pega aquí los códigos, uno por línea"></textarea>
-<button onclick="configurar()">Guardar alumnos</button>
-</div>
+<section id="registro">
+ <div class="panel">
+  <div class="row">
+   <div>
+    <label for="fecha">Fecha</label>
+    <input id="fecha" type="date">
+   </div>
+   <div>
+    <label for="grupoSelect">Grupo</label>
+    <select id="grupoSelect"></select>
+   </div>
+  </div>
+  <label for="ejercicio">Ejercicio o tarea del día</label>
+  <input id="ejercicio" placeholder="Ej. Actividades 1, 2 y 3">
+ </div>
 
-<div class="panel">
-<h3>Historial</h3>
-<div id="historial"></div>
-<button onclick="exportar()">Exportar a Excel</button>
-</div>
+ <div class="panel">
+  <div class="row" style="align-items:center;justify-content:space-between">
+   <h2>Alumnos</h2>
+   <span id="count" class="group-badge"></span>
+  </div>
+  <div id="students"></div>
+  <div class="actions">
+   <button class="primary" id="save">Guardar sesión</button>
+   <button id="clear">Vaciar marcas</button>
+  </div>
+  <p id="status" class="small"></p>
+ </div>
+</section>
+
+<section id="historial" class="hidden">
+ <div class="panel">
+  <h2>Sesiones guardadas</h2>
+  <div class="actions">
+   <button class="primary" id="export">Exportar a Excel</button>
+   <button id="backup">Copia de seguridad</button>
+  </div>
+  <p class="small">Puedes abrir sesiones anteriores, modificarlas o eliminarlas.</p>
+  <div id="sessions"></div>
+ </div>
+</section>
+
+<section id="grupos" class="hidden">
+ <div class="panel">
+  <h2>Crear o actualizar un grupo</h2>
+  <label for="groupName">Nombre del grupo</label>
+  <input id="groupName" placeholder="Ej. 3º A">
+  <label for="codes">Códigos de los alumnos (uno por línea)</label>
+  <textarea id="codes" placeholder="A001&#10;A002&#10;A003"></textarea>
+  <div class="actions">
+   <button class="primary" id="saveGroup">Guardar grupo</button>
+   <button id="newGroup">Nuevo grupo</button>
+  </div>
+  <p class="small">Puedes pegar directamente una columna copiada de Excel. Cada grupo conserva su propia lista.</p>
+ </div>
+
+ <div class="panel">
+  <h2>Grupos guardados</h2>
+  <div id="groupList"></div>
+ </div>
+
+ <div class="panel">
+  <h2>Recuperar datos</h2>
+  <div class="actions">
+   <button id="restoreBtn">Importar copia de seguridad</button>
+   <input id="restoreFile" type="file" accept=".json,application/json" class="hidden">
+  </div>
+ </div>
+</section>
 
 <script>
-const clave="registroTareas";
-let datos=JSON.parse(localStorage.getItem(clave)||'{"alumnos":[],"sesiones":[]}');
-let marcas={};
+const $=id=>document.getElementById(id);
+const KEY="registroTareas";
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000)
+ .toISOString().slice(0,10);
 
-document.getElementById("fecha").value=new Date().toISOString().slice(0,10);
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){data=null}
+if(!data)data={alumnos:[],sesiones:[]};
 
-function configurar(){
- datos.alumnos=[...new Set(document.getElementById("codigos").value.split(/\n/).map(x=>x.trim()).filter(Boolean))];
- guardarDatos();marcas={};mostrar();
+/* Adaptación de los datos de la versión anterior */
+if(!data.groups){
+ const oldSessions=Array.isArray(data.sesiones)?data.sesiones:[];
+ const oldCodes=Array.isArray(data.alumnos)?data.alumnos:[];
+ const names=[...new Set(oldSessions.map(s=>(s.grupo||"").trim()).filter(Boolean))];
+ const oldName=names.length===1?names[0]:"Grupo anterior";
+ data.groups=oldCodes.length?{[oldName]:oldCodes}:{};
+ data.sessions=oldSessions.map(s=>({
+  id:s.id||Date.now()+Math.random(),
+  date:s.fecha||s.date||today(),
+  group:s.grupo||oldName,
+  exercise:s.ejercicio||s.exercise||"",
+  marks:s.marcas||s.marks||{}
+ }));
 }
-function mostrar(){
- let lista=document.getElementById("lista");lista.innerHTML="";
- datos.alumnos.forEach(c=>{
- let d=document.createElement("div");d.className="alumno";
- let n=document.createElement("b");n.textContent=c;
- let b=document.createElement("button");b.className="marca";
- b.textContent=marcas[c]||"—";
- if(marcas[c]==="Sí")b.classList.add("si");
- if(marcas[c]==="No")b.classList.add("no");
- b.onclick=()=>{marcas[c]=marcas[c]===""?"Sí":marcas[c]==="Sí"?"No":"";mostrar()};
- d.append(n,b);lista.append(d);
+if(!data.groups)data.groups={};
+if(!data.sessions)data.sessions=[];
+delete data.alumnos;
+delete data.sesiones;
+
+let marks={};
+let editingId=null;
+
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function currentGroup(){return $("grupoSelect").value}
+function groupCodes(name){return data.groups[name]||[]}
+
+function renderGroupSelect(selected){
+ const select=$("grupoSelect");
+ select.innerHTML="";
+ Object.keys(data.groups).sort().forEach(name=>{
+  const option=document.createElement("option");
+  option.value=name;option.textContent=name;select.append(option);
+ });
+ if(selected&&data.groups[selected])select.value=selected;
+ if(!Object.keys(data.groups).length){
+  const option=document.createElement("option");
+  option.value="";option.textContent="Crea primero un grupo";
+  select.append(option);
+ }
+}
+
+function renderStudents(){
+ const name=currentGroup();
+ const codes=groupCodes(name);
+ $("count").textContent=codes.length+" alumnos";
+ $("students").innerHTML="";
+ if(!codes.length){
+  $("students").innerHTML='<div class="empty">No hay alumnos en este grupo. Añade la lista en Grupos.</div>';
+  return;
+ }
+ codes.forEach(code=>{
+  const line=document.createElement("div");
+  line.className="student";
+  const label=document.createElement("span");
+  label.className="student-name";label.textContent=code;
+  const b=document.createElement("button");
+  b.className="mark";
+  const value=marks[code]||"";
+  b.textContent=value||"—";
+  if(value==="Sí")b.classList.add("yes");
+  if(value==="No")b.classList.add("no");
+  b.onclick=()=>{
+   marks[code]=marks[code]===""?"Sí":marks[code]==="Sí"?"No":"";
+   renderStudents();
+  };
+  line.append(label,b);
+  $("students").append(line);
  });
 }
-function guardarDatos(){localStorage.setItem(clave,JSON.stringify(datos))}
-function guardar(){
- let fecha=document.getElementById("fecha").value;
- let grupo=document.getElementById("grupo").value;
- let ejercicio=document.getElementById("ejercicio").value;
- if(!datos.alumnos.length||!ejercicio){alert("Añade los alumnos y el ejercicio");return}
- let s={fecha,grupo,ejercicio,marcas:{...marcas}};
- datos.sesiones.push(s);guardarDatos();mostrarHistorial();alert("Sesión guardada");
-}
-function mostrarHistorial(){
- let h=document.getElementById("historial");h.innerHTML="";
- datos.sesiones.slice().reverse().forEach(s=>{
- let p=document.createElement("p");p.textContent=s.fecha+" · "+s.grupo+" · "+s.ejercicio;h.append(p);
+
+function renderGroups(){
+ const container=$("groupList");
+ container.innerHTML="";
+ const names=Object.keys(data.groups).sort();
+ if(!names.length){
+  container.innerHTML='<div class="empty">Todavía no has creado grupos.</div>';
+  return;
+ }
+ names.forEach(name=>{
+  const div=document.createElement("div");
+  div.className="session";
+  const title=document.createElement("strong");
+  title.textContent=name+" · "+data.groups[name].length+" alumnos";
+  const edit=document.createElement("button");
+  edit.textContent="Editar";
+  edit.onclick=()=>{
+   $("groupName").value=name;
+   $("codes").value=data.groups[name].join("\n");
+   switchTab("grupos");
+   window.scrollTo(0,0);
+  };
+  const del=document.createElement("button");
+  del.textContent="Eliminar";
+  del.className="danger";
+  del.onclick=()=>{
+   if(confirm("¿Eliminar el grupo "+name+"? Las sesiones guardadas no se borrarán.")){
+    delete data.groups[name];persist();
+    renderGroupSelect();renderStudents();renderGroups();
+   }
+  };
+  div.append(title,document.createElement("br"),edit,del);
+  container.append(div);
  });
 }
-function exportar(){
- let filas=[["Fecha","Grupo","Ejercicio","Alumno","Resultado"]];
- datos.sesiones.forEach(s=>datos.alumnos.forEach(a=>filas.push([s.fecha,s.grupo,s.ejercicio,a,s.marcas[a]||""])));
- let csv="\ufeff"+filas.map(f=>f.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\n");
- let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="registro_tareas.csv";a.click();
+
+$("saveGroup").onclick=()=>{
+ const name=$("groupName").value.trim();
+ const codes=[...new Set($("codes").value.split(/\r?\n/)
+  .map(x=>x.trim()).filter(Boolean))];
+ if(!name){alert("Escribe el nombre del grupo.");return}
+ if(!codes.length){alert("Pega al menos un código de alumno.");return}
+ data.groups[name]=codes;
+ persist();
+ renderGroupSelect(name);marks={};editingId=null;
+ renderStudents();renderGroups();
+ alert("Grupo "+name+" guardado con "+codes.length+" alumnos.");
+};
+$("newGroup").onclick=()=>{
+ $("groupName").value="";$("codes").value="";
+ $("groupName").focus();
+};
+
+$("grupoSelect").onchange=()=>{
+ marks={};editingId=null;renderStudents();
+ $("status").textContent="";
+};
+
+$("save").onclick=()=>{
+ const group=currentGroup();
+ const date=$("fecha").value;
+ const exercise=$("ejercicio").value.trim();
+ if(!group){alert("Primero crea un grupo.");switchTab("grupos");return}
+ if(!date||!exercise){alert("Indica la fecha y el ejercicio.");return}
+ const session={
+  id:editingId||Date.now(),
+  date,group,exercise,marks:{...marks}
+ };
+ const index=data.sessions.findIndex(s=>s.id===session.id);
+ if(index>=0)data.sessions[index]=session;
+ else data.sessions.push(session);
+ persist();
+ editingId=null;
+ $("status").textContent="Sesión guardada correctamente.";
+ renderHistory();
+};
+
+$("clear").onclick=()=>{
+ marks={};renderStudents();
+ $("status").textContent="Marcas vaciadas. Las sesiones guardadas no cambian.";
+};
+
+function renderHistory(){
+ const container=$("sessions");
+ container.innerHTML="";
+ [...data.sessions].sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{
+  const div=document.createElement("div");div.className="session";
+  const title=document.createElement("strong");
+  title.textContent=s.date+" · "+s.group;
+  const desc=document.createElement("div");desc.textContent=s.exercise;
+  const info=document.createElement("div");info.className="small";
+  const values=Object.values(s.marks||{});
+  info.textContent="Sí: "+values.filter(x=>x==="Sí").length+
+   " · No: "+values.filter(x=>x==="No").length;
+  const open=document.createElement("button");open.textContent="Abrir";
+  open.onclick=()=>loadSession(s.id);
+  const del=document.createElement("button");del.textContent="Eliminar";
+  del.className="danger";
+  del.onclick=()=>{
+   if(confirm("¿Eliminar esta sesión?")){
+    data.sessions=data.sessions.filter(x=>x.id!==s.id);
+    persist();renderHistory();
+   }
+  };
+  div.append(title,desc,info,open,del);
+  container.append(div);
+ });
+ if(!data.sessions.length)container.innerHTML='<div class="empty">Todavía no hay sesiones guardadas.</div>';
 }
-mostrar();mostrarHistorial();
+
+function loadSession(id){
+ const s=data.sessions.find(x=>x.id===id);
+ if(!s)return;
+ if(!data.groups[s.group]){
+  data.groups[s.group]=Object.keys(s.marks||{});
+  persist();renderGroupSelect(s.group);renderGroups();
+ }
+ $("fecha").value=s.date;
+ $("grupoSelect").value=s.group;
+ $("ejercicio").value=s.exercise;
+ marks={...s.marks};
+ editingId=s.id;
+ renderStudents();
+ $("status").textContent="Sesión cargada. Al guardarla se actualizará la sesión anterior.";
+ switchTab("registro");
+}
+
+function exportCSV(){
+ const rows=[["Fecha","Grupo","Ejercicio","Código alumno","Resultado"]];
+ data.sessions.forEach(s=>{
+  const codes=data.groups[s.group]||Object.keys(s.marks||{});
+  codes.forEach(c=>rows.push([s.date,s.group,s.exercise,c,s.marks[c]||""]));
+ });
+ const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
+ download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"registro_tareas.csv");
+}
+function download(blob,name){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("export").onclick=exportCSV;
+$("backup").onclick=()=>download(
+ new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),
+ "copia_registro_tareas.json"
+);
+$("restoreBtn").onclick=()=>$("restoreFile").click();
+$("restoreFile").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(!d.groups||!d.sessions)throw Error();
+  if(confirm("La copia sustituirá los datos actuales de este dispositivo. ¿Continuar?")){
+   data=d;persist();marks={};renderGroupSelect();renderStudents();renderGroups();renderHistory();
+   alert("Copia restaurada.");
+  }
+ }catch(err){alert("El archivo no parece una copia válida.");}
+ e.target.value="";
+};
+
+function switchTab(tab){
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ ["registro","historial","grupos"].forEach(id=>$(id).classList.toggle("hidden",id!==tab));
+ if(tab==="historial")renderHistory();
+ if(tab==="grupos")renderGroups();
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+$("fecha").value=today();
+renderGroupSelect();
+renderStudents();
+renderGroups();
+renderHistory();
+persist();
 </script>
 </body>
 </html>
