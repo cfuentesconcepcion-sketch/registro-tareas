@@ -1,1 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de tareas</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f2f4f6;margin:0;padding:12px}
+h2{font-size:19px}
+input,button,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #ccc}
+input,textarea{box-sizing:border-box;width:100%;margin:5px 0}
+button{background:#e5eaf0;border:0;margin:3px}
+.panel{background:white;padding:12px;border-radius:12px;margin-bottom:12px}
+.alumno{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:7px}
+.marca{width:75px;font-weight:bold}
+.si{background:#c9f0d4}.no{background:#ffd5d5}
+.primario{background:#1769aa;color:white}
+</style>
+</head>
+<body>
+<h2>Registro de tareas</h2>
 
+<div class="panel">
+<label>Fecha</label>
+<input type="date" id="fecha">
+<label>Grupo</label>
+<input id="grupo" placeholder="Ej. 3º A">
+<label>Ejercicio del día</label>
+<input id="ejercicio" placeholder="Ejercicio o tarea">
+</div>
+
+<div class="panel">
+<h3>Alumnos</h3>
+<div id="lista"></div>
+<button class="primario" onclick="guardar()">Guardar sesión</button>
+</div>
+
+<div class="panel">
+<h3>Configurar grupo</h3>
+<textarea id="codigos" rows="6" placeholder="Pega aquí los códigos, uno por línea"></textarea>
+<button onclick="configurar()">Guardar alumnos</button>
+</div>
+
+<div class="panel">
+<h3>Historial</h3>
+<div id="historial"></div>
+<button onclick="exportar()">Exportar a Excel</button>
+</div>
+
+<script>
+const clave="registroTareas";
+let datos=JSON.parse(localStorage.getItem(clave)||'{"alumnos":[],"sesiones":[]}');
+let marcas={};
+
+document.getElementById("fecha").value=new Date().toISOString().slice(0,10);
+
+function configurar(){
+ datos.alumnos=[...new Set(document.getElementById("codigos").value.split(/\n/).map(x=>x.trim()).filter(Boolean))];
+ guardarDatos();marcas={};mostrar();
+}
+function mostrar(){
+ let lista=document.getElementById("lista");lista.innerHTML="";
+ datos.alumnos.forEach(c=>{
+ let d=document.createElement("div");d.className="alumno";
+ let n=document.createElement("b");n.textContent=c;
+ let b=document.createElement("button");b.className="marca";
+ b.textContent=marcas[c]||"—";
+ if(marcas[c]==="Sí")b.classList.add("si");
+ if(marcas[c]==="No")b.classList.add("no");
+ b.onclick=()=>{marcas[c]=marcas[c]===""?"Sí":marcas[c]==="Sí"?"No":"";mostrar()};
+ d.append(n,b);lista.append(d);
+ });
+}
+function guardarDatos(){localStorage.setItem(clave,JSON.stringify(datos))}
+function guardar(){
+ let fecha=document.getElementById("fecha").value;
+ let grupo=document.getElementById("grupo").value;
+ let ejercicio=document.getElementById("ejercicio").value;
+ if(!datos.alumnos.length||!ejercicio){alert("Añade los alumnos y el ejercicio");return}
+ let s={fecha,grupo,ejercicio,marcas:{...marcas}};
+ datos.sesiones.push(s);guardarDatos();mostrarHistorial();alert("Sesión guardada");
+}
+function mostrarHistorial(){
+ let h=document.getElementById("historial");h.innerHTML="";
+ datos.sesiones.slice().reverse().forEach(s=>{
+ let p=document.createElement("p");p.textContent=s.fecha+" · "+s.grupo+" · "+s.ejercicio;h.append(p);
+ });
+}
+function exportar(){
+ let filas=[["Fecha","Grupo","Ejercicio","Alumno","Resultado"]];
+ datos.sesiones.forEach(s=>datos.alumnos.forEach(a=>filas.push([s.fecha,s.grupo,s.ejercicio,a,s.marcas[a]||""])));
+ let csv="\ufeff"+filas.map(f=>f.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\n");
+ let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="registro_tareas.csv";a.click();
+}
+mostrar();mostrarHistorial();
+</script>
+</body>
+</html>
