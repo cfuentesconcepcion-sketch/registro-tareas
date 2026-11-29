@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1769aa">
-<title>Registro de tareas</title>
+<title>Control de tareas</title>
 <style>
 :root{
  --blue:#1769aa;--blue2:#e8f2fc;--green:#d9f3e2;
@@ -17,8 +17,8 @@ body{font-family:system-ui,Arial,sans-serif;background:#e7eff8;color:var(--ink);
  margin:0;padding:12px;max-width:760px;margin:auto}
 header{background:var(--blue);color:white;padding:17px 18px;border-radius:14px;
  margin-bottom:12px}
-header h1{font-size:23px;margin:0}
-header p{font-size:14px;margin:4px 0 0;opacity:.9}
+header h1{font-size:27px;margin:0}
+header p{font-size:16px;margin:4px 0 0;opacity:.9}
 nav{display:flex;gap:6px;margin-bottom:12px}
 nav button{flex:1;padding:9px 5px;font-size:13px}
 button{border:0;border-radius:9px;padding:10px 12px;font:inherit;
@@ -27,9 +27,9 @@ button:active{transform:scale(.98)}
 .tab.active,.primary{background:var(--blue);color:white}
 .panel{background:white;border-radius:13px;padding:15px;margin-bottom:11px;
  box-shadow:0 1px 4px #0000000c}
-label{display:block;font-size:13px;font-weight:700;color:var(--muted);
- margin:8px 0 4px}
-input,textarea,select{width:100%;font:inherit;padding:12px;
+label{display:block;font-size:16px;font-weight:800;color:#40566b;
+ margin:10px 0 6px}
+input,textarea,select{width:100%;font:inherit;font-size:19px;font-weight:600;padding:14px;
  border:1px solid #ccd5de;border-radius:9px;background:white;color:var(--ink)}
 textarea{min-height:110px;resize:vertical}
 .row{display:flex;gap:9px}
@@ -38,7 +38,7 @@ h2{font-size:18px;margin:3px 0 10px}
 .small{font-size:12px;color:var(--muted)}
 .hidden{display:none!important}
 
-/* ALUMNOS: MÁXIMA PRIORIDAD VISUAL */
+/* ALUMNOS */
 .student{
  display:flex;align-items:center;justify-content:space-between;
  gap:12px;padding:17px 4px;border-bottom:1px solid #e2eaf1;
@@ -80,12 +80,12 @@ h2{font-size:18px;margin:3px 0 10px}
 <body>
 
 <header>
- <h1>Registro de tareas</h1>
- <p>Seguimiento diario del alumnado</p>
+ <h1>Control de tareas</h1>
+ <p>Control diario del alumnado</p>
 </header>
 
 <nav>
- <button class="tab active" data-tab="registro">Registro</button>
+ <button class="tab active" data-tab="registro">Control</button>
  <button class="tab" data-tab="historial">Historial</button>
  <button class="tab" data-tab="grupos">Grupos</button>
 </nav>
@@ -102,7 +102,7 @@ h2{font-size:18px;margin:3px 0 10px}
     <select id="grupoSelect"></select>
    </div>
   </div>
-  <label for="ejercicio">Ejercicio o tarea del día</label>
+  <label for="ejercicio">Actividad o tarea del día</label>
   <input id="ejercicio" placeholder="Ej. Actividades 1, 2 y 3">
  </div>
 
