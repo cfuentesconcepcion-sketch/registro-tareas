@@ -37,15 +37,25 @@ textarea{min-height:110px;resize:vertical}
 h2{font-size:18px;margin:3px 0 10px}
 .small{font-size:12px;color:var(--muted)}
 .hidden{display:none!important}
-.student{display:flex;align-items:center;justify-content:space-between;
- gap:12px;padding:15px 4px;border-bottom:1px solid #e2eaf1;min-height:76px}
+
+/* ALUMNOS: MÁXIMA PRIORIDAD VISUAL */
+.student{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:17px 4px;border-bottom:1px solid #e2eaf1;
+ min-height:88px
+}
 .student:last-child{border-bottom:0}
-.student-name{font-size:25px;font-weight:850;line-height:1.15;
- letter-spacing:.25px;overflow-wrap:anywhere;flex:1}
-.mark{min-width:90px;min-height:50px;font-size:17px;font-weight:800;
- border-radius:12px;background:var(--gray)}
+.student-name{
+ font-size:30px;font-weight:850;line-height:1.15;
+ letter-spacing:.3px;overflow-wrap:anywhere;flex:1
+}
+.mark{
+ min-width:104px;min-height:60px;font-size:25px;font-weight:850;
+ border-radius:12px;background:var(--gray)
+}
 .mark.yes{background:var(--green);color:var(--greenText)}
 .mark.no{background:var(--red);color:var(--redText)}
+
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .actions button{font-size:13px;padding:9px 11px}
 .danger{background:#ffeded;color:#a21c1c}
@@ -58,10 +68,11 @@ h2{font-size:18px;margin:3px 0 10px}
  border-radius:8px;padding:5px 9px;font-size:13px;font-weight:750}
 .empty{padding:18px 5px;text-align:center;color:var(--muted);font-size:13px}
 #status{margin-top:8px}
+
 @media(max-width:420px){
  body{padding:9px}
- .student-name{font-size:24px}
- .mark{min-width:82px;min-height:49px}
+ .student-name{font-size:28px}
+ .mark{min-width:96px;min-height:58px;font-size:25px}
  .panel{padding:13px}
 }
 </style>
